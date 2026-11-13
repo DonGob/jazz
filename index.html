@@ -12,7 +12,7 @@
     --bg:#14110f; --panel:#1d1916; --panel2:#24201c; --line:#332d27;
     --text:#f3ece2; --muted:#a39785; --dim:#6f6558;
     --accent:#e8a33d; --accent-ink:#1a1206;
-    --good:#7cc47f; --bad:#e46a57;
+    --good:#7cc47f; --fast:#4f8f6a; --bad:#e46a57; --slow:#8a6a2f;
     --serif:'Fraunces', Georgia, serif; --sans:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
   }
   *{box-sizing:border-box}
@@ -23,21 +23,25 @@
   h1{font-family:var(--serif);font-weight:700;font-size:26px;margin:0;letter-spacing:-.01em}
   h1 small{display:block;font-family:var(--sans);font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
   .stats{display:flex;gap:14px;text-align:right}
-  .stat b{display:block;font-family:var(--mono);font-size:20px;line-height:1}
+  .stat b{display:block;font-family:var(--mono);font-size:19px;line-height:1;white-space:nowrap}
   .stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-  .stat.lvl b{color:var(--accent);font-size:26px}
+  .stat.lvl b{color:var(--accent);font-size:24px}
 
-  .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:8px}
   .seg button{all:unset;cursor:pointer;text-align:center;padding:8px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
   .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+  .seg.small button{padding:6px 2px;font-size:12px}
+  .seglabel{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:6px 2px 4px}
+  .tworow{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
 
-  .strip{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;margin-bottom:10px}
+  .strip{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;margin:12px 0 10px}
   .chip{font-family:var(--mono);font-size:12.5px;padding:5px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--dim)}
   .chip.cur{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
   .chip.ok{color:var(--good);border-color:#3c5a3d}
+  .chip.slowc{color:var(--accent);border-color:#5a4423}
   .chip.bad{color:var(--bad);border-color:#6b3a32;text-decoration:line-through}
 
-  .card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px 18px 18px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+  .card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px 18px 18px;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
   .card.flash-ok{box-shadow:0 0 0 2px var(--good) inset}
   .card.flash-bad{box-shadow:0 0 0 2px var(--bad) inset}
   .chord{font-family:var(--serif);font-weight:700;font-size:clamp(64px,22vw,104px);line-height:1;letter-spacing:-.02em;margin:4px 0 18px}
@@ -50,16 +54,20 @@
   .slot.hit{border-color:#3c5a3d;background:rgba(124,196,127,.08)} .slot.hit b{color:var(--good)}
   .slot.miss{border-color:#6b3a32;background:rgba(228,106,87,.08)} .slot.miss b{color:var(--accent)}
   .slot.next-up{border-color:var(--accent)}
-  .timer{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0;transition:none}
+  .timer{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0}
   .timer.low{background:var(--bad)}
-  .msg{font-size:14px;color:var(--muted);line-height:1.5;max-width:340px}
+  .msg{font-size:14px;color:var(--muted);line-height:1.5;max-width:350px;margin:0}
   .msg strong{color:var(--text)}
-  .big{font-family:var(--serif);font-size:44px;font-weight:700;margin:0 0 6px}
+  .big{font-family:var(--serif);font-size:42px;font-weight:700;margin:0 0 6px}
   .big.good{color:var(--good)} .big.bad{color:var(--bad)}
-  .resline{font-family:var(--mono);font-size:14px;color:var(--muted);margin:2px 0}
+  .resline{font-family:var(--mono);font-size:14px;color:var(--muted);margin:3px 0}
   .resline b{color:var(--text)}
   .feedback{min-height:20px;margin-top:12px;font-size:13px;color:var(--muted)}
-  .feedback .bad{color:var(--bad)} .feedback .good{color:var(--good)}
+  .feedback .bad{color:var(--bad)} .feedback .good{color:var(--good)} .feedback .slow{color:var(--accent)}
+  .newc{display:flex;align-items:baseline;gap:10px;justify-content:center;margin:6px 0;font-size:15px;color:var(--muted)}
+  .newc b{font-family:var(--serif);font-size:30px;color:var(--text)}
+  .newc i{font-style:normal;color:var(--accent);font-family:var(--serif);font-size:22px;font-weight:700}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin:0 0 8px}
 
   .hear{display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:12.5px;color:var(--muted)}
   .hear .note{font-family:var(--mono);font-weight:700;color:var(--text);min-width:64px}
@@ -67,10 +75,15 @@
   .meter i{display:block;height:100%;width:0;background:var(--good)}
   .meter .thr{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--accent)}
 
-  .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
-  .pad button{all:unset;cursor:pointer;text-align:center;padding:12px 0 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-family:var(--serif);font-size:19px;font-weight:700;-webkit-tap-highlight-color:transparent;user-select:none}
-  .pad button small{display:block;font-family:var(--sans);font-size:9.5px;color:var(--dim);font-weight:500;margin-top:1px}
-  .pad button:active,.pad button.tap{background:var(--panel2);border-color:var(--accent)}
+  /* keyboard */
+  .kb{position:relative;height:150px;margin-top:12px;display:flex;gap:3px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .kw{flex:1;background:#eee5d6;border-radius:0 0 9px 9px;position:relative;cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08);transition:background .08s}
+  .kw span{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:600;color:#9b8f7e}
+  .kbk{position:absolute;top:0;height:60%;width:calc((100% - 18px) / 7 * .62);background:#1a1613;border:1px solid #000;border-top:0;border-radius:0 0 6px 6px;z-index:2;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(255,255,255,.06);transition:background .08s}
+  .kw.hit{background:#a9dcab} .kbk.hit{background:#3f7a42}
+  .kw.ans{background:#f2c37a} .kbk.ans{background:#b07a24}
+  .kw.tok{background:#a9dcab} .kbk.tok{background:#3f7a42}
+  .kw.tbad{background:#efa092} .kbk.tbad{background:#a2402f}
 
   .selfrow{display:flex;gap:8px;margin-top:12px}
   .btn{all:unset;cursor:pointer;flex:1;text-align:center;padding:14px 10px;border-radius:12px;font-weight:700;font-size:15px;background:var(--panel);border:1px solid var(--line);color:var(--text);-webkit-tap-highlight-color:transparent}
@@ -96,31 +109,59 @@
   .qchips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
   .qchips button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .qchips button.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
-  .switch{all:unset;cursor:pointer;width:40px;height:22px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);position:relative}
+  .switch{all:unset;cursor:pointer;width:40px;height:22px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none}
   .switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:left .15s}
   .switch.on{background:#4a3818;border-color:var(--accent)} .switch.on::after{left:20px;background:var(--accent)}
-  .trouble{font-family:var(--mono);font-size:13px}
-  .trouble .row span:last-child{color:var(--bad)}
   .tiny{font-size:12px;color:var(--dim);line-height:1.5}
   .linkbtn{all:unset;cursor:pointer;color:var(--bad);font-size:12.5px;font-weight:600}
   .hidden{display:none !important}
+
+  /* progress map */
+  .map{display:grid;grid-template-columns:52px repeat(12,1fr);gap:3px;align-items:center}
+  .map .h{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center}
+  .map .rl{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;padding-right:4px;white-space:nowrap}
+  .map .c{aspect-ratio:1;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
+  .c.seen{background:#3a3128;border-color:#4a3f33}
+  .c.slow{background:var(--slow);border-color:var(--slow)}
+  .c.fast{background:var(--fast);border-color:var(--fast)}
+  .c.mast{background:var(--good);border-color:var(--good)}
+  .c.missed{background:var(--bad);border-color:var(--bad)}
+  .c.work{outline:2px solid var(--accent);outline-offset:1px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px;font-size:11px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .trouble{font-family:var(--mono);font-size:13px;margin-top:6px}
+  .trouble .row span:last-child{color:var(--bad)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Guide Tones<small>Play the 3rd &amp; 7th of every chord</small></h1>
+    <h1>Guide Tones<small>3rds &amp; 7ths, until they're reflex</small></h1>
     <div class="stats">
-      <div class="stat lvl"><b id="sLevel">2</b><span>Level</span></div>
-      <div class="stat"><b id="sBest">–</b><span>Best</span></div>
+      <div class="stat lvl"><b id="sMain">6.0s</b><span id="sMainLbl">Tempo</span></div>
+      <div class="stat"><b id="sAuto">0</b><span>Mastered</span></div>
       <div class="stat"><b id="sStreak">0</b><span>Streak</span></div>
     </div>
   </header>
 
   <div class="seg" id="modeSeg">
     <button data-mode="listen">🎙 Listen</button>
-    <button data-mode="tap">Tap notes</button>
+    <button data-mode="tap">Keyboard</button>
     <button data-mode="self">Self-check</button>
+  </div>
+  <div class="tworow">
+    <div>
+      <div class="seglabel">Target</div>
+      <div class="seg small" id="targetSeg">
+        <button data-t="3">3rd</button><button data-t="7">7th</button><button data-t="37">Both</button>
+      </div>
+    </div>
+    <div>
+      <div class="seglabel">Drill</div>
+      <div class="seg small" id="drillSeg">
+        <button data-d="learn">Learn</button><button data-d="random">Random</button><button data-d="251">ii–V–I</button><button data-d="cycle">4ths</button>
+      </div>
+    </div>
   </div>
 
   <div class="strip" id="strip"></div>
@@ -135,7 +176,7 @@
     <div class="meter"><i id="meterFill"></i><div class="thr" id="meterThr"></div></div>
   </div>
 
-  <div class="pad hidden" id="pad"></div>
+  <div class="kb hidden" id="kb"></div>
 
   <div class="selfrow hidden" id="selfRow">
     <button class="btn" id="btnReveal">Reveal</button>
@@ -149,6 +190,23 @@
 
   <div class="notice hidden" id="notice"></div>
 
+  <details id="progressBox">
+    <summary>Progress map</summary>
+    <div class="dbody">
+      <div class="map" id="map"></div>
+      <div class="legend">
+        <span><i style="background:var(--good)"></i>Mastered</span>
+        <span><i style="background:var(--fast)"></i>Fast</span>
+        <span><i style="background:var(--slow)"></i>Slow</span>
+        <span><i style="background:var(--bad)"></i>Last try missed</span>
+        <span><i style="outline:2px solid var(--accent);background:transparent"></i>In learn set</span>
+      </div>
+      <div class="trouble" id="trouble"></div>
+      <p class="tiny" id="totals" style="margin:10px 0 6px"></p>
+      <button class="linkbtn" id="btnReset">Reset progress</button>
+    </div>
+  </details>
+
   <details id="settingsBox">
     <summary>Settings</summary>
     <div class="dbody">
@@ -156,33 +214,27 @@
         <label>Chord qualities</label>
         <div class="qchips" id="qchips"></div>
       </div>
-      <div class="row"><label for="selTimer">Time per chord</label>
+      <div class="row"><label for="selRamp">Progress by</label>
+        <select id="selRamp"><option value="speed">Speed: shorter time per chord</option><option value="length">Length: more chords per round</option></select></div>
+      <div class="row" id="rowLen"><label for="selLen">Chords per round</label>
+        <select id="selLen"><option>4</option><option>6</option><option>8</option><option>12</option></select></div>
+      <div class="row" id="rowTimer"><label for="selTimer">Time per chord</label>
         <select id="selTimer">
           <option value="0">No timer</option><option value="10">10 s</option><option value="6">6 s</option>
           <option value="4">4 s</option><option value="3">3 s</option><option value="2">2 s</option><option value="1.5">1.5 s</option>
         </select></div>
-      <div class="row"><label for="selOrder">Note order</label>
-        <select id="selOrder">
-          <option value="any">Any order</option><option value="37">3rd, then 7th</option><option value="73">7th, then 3rd</option>
-        </select></div>
+      <div class="row"><label for="selAutoMs">Counts as automatic under</label>
+        <select id="selAutoMs"><option value="1500">1.5 s</option><option value="2000">2 s</option><option value="2500">2.5 s</option><option value="3000">3 s</option></select></div>
+      <div class="row"><label for="selSet">Learn set size</label>
+        <select id="selSet"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="row" id="rowOrder"><label for="selOrder">Note order (Both)</label>
+        <select id="selOrder"><option value="any">Any order</option><option value="37">3rd, then 7th</option><option value="73">7th, then 3rd</option></select></div>
       <div class="row"><label for="selTrans">Instrument</label>
-        <select id="selTrans">
-          <option value="0">Concert (C)</option><option value="2">B♭ (tenor, trumpet)</option>
-          <option value="9">E♭ (alto, bari)</option><option value="7">F (horn)</option>
-        </select></div>
-      <div class="row"><label>Drill weak chords more often</label><button class="switch" id="swFocus" aria-label="Drill weak chords"></button></div>
+        <select id="selTrans"><option value="0">Concert (C)</option><option value="2">B♭ (tenor, trumpet)</option><option value="9">E♭ (alto, bari)</option><option value="7">F (horn)</option></select></div>
+      <div class="row"><label>Random drill: favour weak chords</label><button class="switch" id="swFocus" aria-label="Favour weak chords"></button></div>
       <div class="row"><label>Auto-start next round</label><button class="switch" id="swAuto" aria-label="Auto-start next round"></button></div>
-      <div class="row"><label for="rngSens">Mic sensitivity</label><input type="range" id="rngSens" min="1" max="10" step="1"></div>
-      <p class="tiny" style="margin:8px 0 0">Listen mode tracks one note at a time in any octave (about C2 and up). Play the two notes separately, not as a dyad. A wrong note has to ring for a moment before it counts, so a stray squeak won't cost you the round.</p>
-    </div>
-  </details>
-
-  <details id="statsBox">
-    <summary>Trouble spots</summary>
-    <div class="dbody">
-      <div class="trouble" id="trouble"></div>
-      <p class="tiny" id="totals" style="margin:10px 0 6px"></p>
-      <button class="linkbtn" id="btnReset">Reset progress</button>
+      <div class="row" id="rowSens"><label for="rngSens">Mic sensitivity</label><input type="range" id="rngSens" min="1" max="10" step="1"></div>
+      <p class="tiny" style="margin:8px 0 0">Listen mode hears one note at a time, in any octave from about C2 up. Play the notes separately, not together. A wrong note has to ring for a moment before it counts, so a stray squeak won't cost you the round.</p>
     </div>
   </details>
 </div>
@@ -194,81 +246,156 @@
     get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
     set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
-  const DEFAULTS = { mode:'listen', qualities:['maj7','m7','dom7'], timer:0, order:'any', transpose:0, focus:true, auto:true, sens:5 };
-  const settings = Object.assign({}, DEFAULTS, store.get('gt.settings', {}));
-  const prog = Object.assign({ level:2, bestClean:0, streak:0, rounds:0, clean:0, stats:{} }, store.get('gt.prog', {}));
-  const saveSettings = () => store.set('gt.settings', settings);
-  const saveProg = () => store.set('gt.prog', prog);
+  const DEFAULTS = { mode:'listen', target:'37', drill:'learn', ramp:'speed', roundLen:6, qualities:['maj7','m7','dom7'],
+    timer:0, order:'any', transpose:0, focus:true, auto:true, sens:5, autoMs:2000, setSize:3 };
+  const settings = Object.assign({}, DEFAULTS, store.get('gt2.settings', {}));
+  const prog = Object.assign({ tempo:{'3':5000,'7':5000,'37':7000}, level:{'3':2,'7':2,'37':2}, streak:0, rounds:0, clean:0, items:{}, intro:{'3':[],'7':[],'37':[]} }, store.get('gt2.prog', {}));
+  const saveSettings = () => store.set('gt2.settings', settings);
+  const saveProg = () => store.set('gt2.prog', prog);
+  const MASTER = 3;
 
   // ---------- theory ----------
   const LETTERS = ['C','D','E','F','G','A','B'];
   const LETTER_PC = [0,2,4,5,7,9,11];
   const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
   const PC_FLAT = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-  const PC_SHARP = ['','C♯','','D♯','','','G♭','','G♯','','A♯',''];
-  // [letterIndex, accidental]
-  const ROOTS = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]]
-    .map(([li,acc]) => ({ li, acc, pc:(LETTER_PC[li]+acc+12)%12, name: LETTERS[li]+ACC[acc] }));
+  const mkRoot = (li, acc) => ({ li, acc, pc:(LETTER_PC[li]+acc+12)%12, name: LETTERS[li]+ACC[acc] });
+  const ROOTS = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]].map(([li,a]) => mkRoot(li,a)); // indexed by pc
+  const CYCLE = [0,5,10,3,8,1,6,11,4,9,2,7]; // C F B♭ E♭ A♭ D♭ F♯ B E A D G
   const QUALITIES = {
-    maj7: { sym:'maj7',  i3:4, i7:11 },
-    m7:   { sym:'m7',    i3:3, i7:10 },
-    dom7: { sym:'7',     i3:4, i7:10 },
-    m7b5: { sym:'m7♭5',  i3:3, i7:10 },
-    dim7: { sym:'°7',    i3:3, i7:9  },
+    maj7: { sym:'maj7',    i3:4, i7:11 },
+    m7:   { sym:'m7',      i3:3, i7:10 },
+    dom7: { sym:'7',       i3:4, i7:10 },
+    m7b5: { sym:'m7♭5',    i3:3, i7:10 },
+    dim7: { sym:'°7',      i3:3, i7:9  },
     mMaj7:{ sym:'m(maj7)', i3:3, i7:11 }
   };
   const Q_ORDER = ['maj7','m7','dom7','m7b5','dim7','mMaj7'];
+  const rand = n => Math.floor(Math.random() * n);
 
   function spell(root, steps, semis){
-    const li = (root.li + steps) % 7;
-    const pc = (root.pc + semis) % 12;
-    let acc = pc - LETTER_PC[li];
-    acc = ((acc % 12) + 18) % 12 - 6;
+    const li = (root.li + steps) % 7, pc = (root.pc + semis) % 12;
+    let acc = pc - LETTER_PC[li]; acc = ((acc % 12) + 18) % 12 - 6;
     return LETTERS[li] + (ACC[acc] ?? '?');
+  }
+  function moveRoot(root, steps, semis){
+    const li = (root.li + steps) % 7, pc = (root.pc + semis) % 12;
+    let acc = pc - LETTER_PC[li]; acc = ((acc % 12) + 18) % 12 - 6;
+    const r = mkRoot(li, acc);
+    if (Math.abs(acc) > 1 || ['C♭','F♭','E♯','B♯'].includes(r.name)) return ROOTS[pc];
+    return r;
   }
   function makeChord(root, qk){
     const q = QUALITIES[qk];
-    return {
-      key: root.name + q.sym, root: root.name, sym: q.sym,
+    return { key: root.name + q.sym, root: root.name, sym: q.sym, qk,
       pc3: (root.pc + q.i3) % 12, pc7: (root.pc + q.i7) % 12,
-      n3: spell(root, 2, q.i3), n7: spell(root, 6, q.i7)
-    };
+      n3: spell(root, 2, q.i3), n7: spell(root, 6, q.i7) };
   }
-  function pickChord(prevKey){
-    const pool = [];
-    for (const r of ROOTS) for (const qk of settings.qualities) {
-      const c = makeChord(r, qk);
-      if (c.key === prevKey) continue;
-      const st = prog.stats[c.key];
-      let w = 1;
-      if (settings.focus && st) w += 4 * (st.miss / (st.n + 1));
-      pool.push([c, w]);
+  const CH = {};
+  for (const r of ROOTS) for (const qk of Q_ORDER) { const c = makeChord(r, qk); CH[c.key] = c; }
+  const curriculum = () => CYCLE.flatMap(pc => Q_ORDER.filter(q => settings.qualities.includes(q)).map(qk => CH[ROOTS[pc].name + QUALITIES[qk].sym]));
+
+  // ---------- items / mastery ----------
+  const T = () => settings.target;
+  const ikey = k => k + '|' + T();
+  const item = k => prog.items[ikey(k)] || { n:0, miss:0, streak:0, ema:0, last:0, lastMiss:false };
+  const isMastered = k => item(k).streak >= MASTER;
+  const targetList = () => T() === '37' ? (settings.order === '73' ? ['7','3'] : ['3','7']) : [T()];
+
+  function learnPool(){
+    const t = T(), cur = curriculum(), curKeys = new Set(cur.map(c => c.key));
+    if (!prog.intro[t]) prog.intro[t] = [];
+    const intro = prog.intro[t].filter(k => curKeys.has(k));
+    const working = intro.filter(k => !isMastered(k));
+    const newly = [];
+    while (working.length < settings.setSize) {
+      const nxt = cur.find(c => !intro.includes(c.key));
+      if (!nxt) break;
+      prog.intro[t].push(nxt.key); intro.push(nxt.key); working.push(nxt.key); newly.push(nxt.key);
     }
-    let total = pool.reduce((a, p) => a + p[1], 0), x = Math.random() * total;
-    for (const [c, w] of pool) { x -= w; if (x <= 0) return c; }
-    return pool[pool.length - 1][0];
+    return { working, mastered: intro.filter(isMastered), newly };
   }
+  function weighted(list){
+    let tot = list.reduce((a, p) => a + p[1], 0), x = Math.random() * tot;
+    for (const [v, w] of list) { x -= w; if (x <= 0) return v; }
+    return list[list.length - 1][0];
+  }
+  function pickLearn(p, prev){
+    if (p.mastered.length && (p.working.length === 0 || Math.random() < 0.25)) {
+      const stale = p.mastered.slice().sort((a, b) => item(a).last - item(b).last).slice(0, 4).filter(k => k !== prev);
+      if (stale.length) return CH[stale[rand(stale.length)]];
+    }
+    let w = p.working.filter(k => k !== prev);
+    if (!w.length) w = p.working.length ? p.working : p.mastered.filter(k => k !== prev);
+    if (!w.length) w = p.working.concat(p.mastered);
+    return CH[weighted(w.map(k => [k, 1 + (MASTER - Math.min(MASTER, item(k).streak))]))];
+  }
+  function pickRandom(prev){
+    const pool = curriculum().filter(c => c.key !== prev).map(c => {
+      const it = item(c.key);
+      let w = 1;
+      if (settings.focus) { w += 4 * (it.miss / (it.n + 1)); if (it.n === 0) w += .5; if (it.ema > settings.autoMs) w += 1; }
+      return [c, w];
+    });
+    return weighted(pool);
+  }
+  function twoFiveOne(){
+    const key = ROOTS[rand(12)];
+    const minor = settings.qualities.includes('m7b5') && Math.random() < 0.4;
+    const ii = moveRoot(key, 1, 2), V = moveRoot(key, 4, 7);
+    return [ makeChord(ii, minor ? 'm7b5' : 'm7'), makeChord(V, 'dom7'), makeChord(key, minor ? 'm7' : 'maj7') ];
+  }
+  function roundLength(){ return settings.ramp === 'length' ? prog.level[T()] : settings.roundLen; }
+  function buildRound(){
+    const len = roundLength();
+    let chords = [], newly = [], prev = null;
+    if (settings.drill === 'learn') {
+      const p = learnPool(); newly = p.newly;
+      for (let i = 0; i < len; i++) { const c = pickLearn(p, prev); chords.push(c); prev = c.key; }
+      for (const k of newly) if (!chords.some(c => c.key === k)) {
+        let i = rand(len), tries = 0;
+        while (tries++ < 10 && (chords[i-1]?.key === k || chords[i+1]?.key === k)) i = rand(len);
+        chords[i] = CH[k];
+      }
+    } else if (settings.drill === 'random') {
+      for (let i = 0; i < len; i++) { const c = pickRandom(prev); chords.push(c); prev = c.key; }
+    } else if (settings.drill === '251') {
+      while (chords.length < len) chords.push(...twoFiveOne());
+    } else {
+      const qs = settings.qualities, qk = qs[rand(qs.length)];
+      let r = ROOTS[rand(12)];
+      for (let i = 0; i < len; i++) { chords.push(makeChord(r, qk)); r = moveRoot(r, 3, 5); }
+    }
+    return { chords, newly };
+  }
+  const tempo = () => prog.tempo[T()] || 6000;
 
   // ---------- DOM ----------
   const $ = s => document.querySelector(s);
-  const cardBody = $('#cardBody'), card = $('#card'), strip = $('#strip'), timerBar = $('#timerBar');
-  const notice = $('#notice');
+  const cardBody = $('#cardBody'), card = $('#card'), strip = $('#strip'), timerBar = $('#timerBar'), notice = $('#notice');
 
   function renderStats(){
-    $('#sLevel').textContent = prog.level;
-    $('#sBest').textContent = prog.bestClean || '–';
+    if (settings.ramp === 'speed') { $('#sMain').textContent = (tempo()/1000).toFixed(1) + 's'; $('#sMainLbl').textContent = 'Tempo'; }
+    else { $('#sMain').textContent = prog.level[T()]; $('#sMainLbl').textContent = 'Level'; }
+    const cur = curriculum();
+    $('#sAuto').textContent = `${cur.filter(c => isMastered(c.key)).length}/${cur.length}`;
     $('#sStreak').textContent = prog.streak;
   }
-
+  function segOn(sel, attr, val){ document.querySelectorAll(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset[attr] === val)); }
   function renderModeUI(){
-    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === settings.mode));
+    segOn('#modeSeg', 'mode', settings.mode);
+    segOn('#targetSeg', 't', settings.target);
+    segOn('#drillSeg', 'd', settings.drill);
     $('#hearRow').classList.toggle('hidden', settings.mode !== 'listen');
-    $('#pad').classList.toggle('hidden', settings.mode !== 'tap');
+    $('#kb').classList.toggle('hidden', settings.mode !== 'tap');
     $('#selfRow').classList.toggle('hidden', settings.mode !== 'self');
-    $('#rngSens').closest('.row').classList.toggle('hidden', settings.mode !== 'listen');
+    $('#rowSens').classList.toggle('hidden', settings.mode !== 'listen');
+    $('#rowTimer').classList.toggle('hidden', settings.ramp !== 'length');
+    $('#rowLen').classList.toggle('hidden', settings.ramp !== 'speed');
+    $('#rowOrder').classList.toggle('hidden', settings.target !== '37');
     if (settings.mode !== 'listen') hideNotice();
+    renderStats(); renderMap();
   }
-
   function renderSettings(){
     const qc = $('#qchips'); qc.innerHTML = '';
     for (const qk of Q_ORDER) {
@@ -278,12 +405,16 @@
       b.onclick = () => {
         const on = settings.qualities.includes(qk);
         if (on && settings.qualities.length === 1) return;
-        settings.qualities = on ? settings.qualities.filter(x => x !== qk) : [...settings.qualities, qk];
-        saveSettings(); renderSettings();
+        settings.qualities = on ? settings.qualities.filter(x => x !== qk) : Q_ORDER.filter(x => x === qk || settings.qualities.includes(x));
+        saveSettings(); renderSettings(); renderModeUI(); if (!R) renderCard();
       };
       qc.appendChild(b);
     }
+    $('#selRamp').value = settings.ramp;
+    $('#selLen').value = String(settings.roundLen);
     $('#selTimer').value = String(settings.timer);
+    $('#selAutoMs').value = String(settings.autoMs);
+    $('#selSet').value = String(settings.setSize);
     $('#selOrder').value = settings.order;
     $('#selTrans').value = String(settings.transpose);
     $('#swFocus').classList.toggle('on', settings.focus);
@@ -291,338 +422,364 @@
     $('#rngSens').value = settings.sens;
     updateThrMarker();
   }
-  $('#selTimer').onchange = e => { settings.timer = parseFloat(e.target.value); saveSettings(); };
-  $('#selOrder').onchange = e => { settings.order = e.target.value; saveSettings(); if (R && R.phase==='play') renderCard(); };
-  $('#selTrans').onchange = e => { settings.transpose = parseInt(e.target.value, 10); saveSettings(); };
+  const bindSel = (id, key, parse) => $(id).onchange = e => { settings[key] = parse(e.target.value); saveSettings(); renderModeUI(); if (!R) renderCard(); };
+  bindSel('#selRamp', 'ramp', v => v);
+  bindSel('#selLen', 'roundLen', v => parseInt(v, 10));
+  bindSel('#selTimer', 'timer', parseFloat);
+  bindSel('#selAutoMs', 'autoMs', v => parseInt(v, 10));
+  bindSel('#selSet', 'setSize', v => parseInt(v, 10));
+  bindSel('#selOrder', 'order', v => v);
+  bindSel('#selTrans', 'transpose', v => parseInt(v, 10));
   $('#swFocus').onclick = () => { settings.focus = !settings.focus; saveSettings(); renderSettings(); };
   $('#swAuto').onclick = () => { settings.auto = !settings.auto; saveSettings(); renderSettings(); };
   $('#rngSens').oninput = e => { settings.sens = parseInt(e.target.value, 10); saveSettings(); updateThrMarker(); };
 
-  function renderTrouble(){
-    const rows = Object.entries(prog.stats)
-      .filter(([, s]) => s.miss > 0)
-      .map(([k, s]) => [k, s, s.miss / s.n])
-      .sort((a, b) => b[2] - a[2] || b[1].miss - a[1].miss)
-      .slice(0, 8);
+  const switchSetting = (key, val) => { if (settings[key] === val) return; stopRound(); settings[key] = val; saveSettings(); renderModeUI(); renderCard(); };
+  document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => switchSetting('mode', b.dataset.mode));
+  document.querySelectorAll('#targetSeg button').forEach(b => b.onclick = () => switchSetting('target', b.dataset.t));
+  document.querySelectorAll('#drillSeg button').forEach(b => b.onclick = () => switchSetting('drill', b.dataset.d));
+
+  function renderMap(){
+    const qs = Q_ORDER.filter(q => settings.qualities.includes(q));
+    const intro = new Set(settings.drill === 'learn' ? (prog.intro[T()] || []) : []);
+    let h = '<div></div>' + CYCLE.map(pc => `<div class="h">${ROOTS[pc].name}</div>`).join('');
+    for (const qk of qs) {
+      h += `<div class="rl">${QUALITIES[qk].sym}</div>`;
+      for (const pc of CYCLE) {
+        const k = ROOTS[pc].name + QUALITIES[qk].sym, it = item(k);
+        let cls = 'c';
+        if (it.n) cls += it.lastMiss ? ' missed' : it.streak >= MASTER ? ' mast' : (it.ema && it.ema <= settings.autoMs) ? ' fast' : it.ema ? ' slow' : ' seen';
+        if (intro.has(k) && !isMastered(k)) cls += ' work';
+        const tip = it.n ? `${k}: ${it.n} tries, ${it.miss} missed, avg ${(it.ema/1000).toFixed(1)}s` : `${k}: not tried yet`;
+        h += `<div class="${cls}" title="${tip}"></div>`;
+      }
+    }
+    $('#map').innerHTML = h;
+    const tl = { '3':'3rds', '7':'7ths', '37':'3rds + 7ths' }[T()];
+    const rows = curriculum().map(c => [c.key, item(c.key)]).filter(([, s]) => s.miss > 0)
+      .sort((a, b) => (b[1].miss / b[1].n) - (a[1].miss / a[1].n) || b[1].miss - a[1].miss).slice(0, 6);
     $('#trouble').innerHTML = rows.length
-      ? rows.map(([k, s]) => `<div class="row"><span>${k}</span><span>${s.miss}/${s.n} missed</span></div>`).join('')
-      : '<p class="tiny" style="margin:0">No misses yet. Chords you miss will show up here, and get drilled more often.</p>';
-    const okTimes = Object.values(prog.stats).reduce((a, s) => [a[0] + (s.tSum||0), a[1] + (s.okN||0)], [0, 0]);
-    $('#totals').textContent = prog.rounds
-      ? `${prog.rounds} rounds · ${prog.clean} clean` + (okTimes[1] ? ` · avg ${(okTimes[0]/okTimes[1]/1000).toFixed(1)} s per chord` : '')
+      ? `<p class="tiny" style="margin:12px 0 2px">Most missed (${tl})</p>` + rows.map(([k, s]) => `<div class="row"><span>${k}</span><span>${s.miss}/${s.n} missed</span></div>`).join('')
       : '';
+    $('#totals').textContent = prog.rounds ? `${prog.rounds} rounds · ${prog.clean} clean. The map shows ${tl}; switch Target to see the others.` : `The map shows ${tl}. Fill it green.`;
   }
   let resetArmed = false;
   $('#btnReset').onclick = () => {
     if (!resetArmed) { resetArmed = true; $('#btnReset').textContent = 'Tap again to confirm reset'; setTimeout(() => { resetArmed = false; $('#btnReset').textContent = 'Reset progress'; }, 3000); return; }
-    Object.assign(prog, { level:2, bestClean:0, streak:0, rounds:0, clean:0, stats:{} });
-    saveProg(); renderStats(); renderTrouble(); resetArmed = false; $('#btnReset').textContent = 'Reset progress';
+    stopRound();
+    Object.assign(prog, { tempo:{'3':5000,'7':5000,'37':7000}, level:{'3':2,'7':2,'37':2}, streak:0, rounds:0, clean:0, items:{}, intro:{'3':[],'7':[],'37':[]} });
+    saveProg(); renderModeUI(); renderCard(); resetArmed = false; $('#btnReset').textContent = 'Reset progress';
   };
 
-  // pad
-  const pad = $('#pad');
-  for (let pc = 0; pc < 12; pc++) {
-    const b = document.createElement('button');
-    b.innerHTML = PC_FLAT[pc] + (PC_SHARP[pc] ? `<small>${PC_SHARP[pc]}</small>` : '<small>&nbsp;</small>');
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 120);
-      handleNote(pc);
-    });
-    pad.appendChild(b);
-  }
-
-  document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
-    if (settings.mode === b.dataset.mode) return;
-    stopRound();
-    settings.mode = b.dataset.mode; saveSettings(); renderModeUI(); renderCard();
+  // ---------- keyboard ----------
+  const kb = $('#kb'), keyEls = {};
+  [0,2,4,5,7,9,11].forEach((pc, i) => {
+    const k = document.createElement('div'); k.className = 'kw'; k.dataset.pc = pc;
+    if (pc === 0) k.innerHTML = '<span>C</span>';
+    kb.appendChild(k); keyEls[pc] = k;
   });
+  [[1,1],[3,2],[6,4],[8,5],[10,6]].forEach(([pc, b]) => {
+    const k = document.createElement('div'); k.className = 'kbk'; k.dataset.pc = pc;
+    k.style.left = `calc(${b} * (100% - 18px) / 7 + ${b * 3}px - 1.5px - (100% - 18px) / 7 * .31)`;
+    kb.appendChild(k); keyEls[pc] = k;
+  });
+  kb.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-pc]'); if (!el) return;
+    e.preventDefault();
+    const pc = parseInt(el.dataset.pc, 10);
+    const res = handleNote(pc);
+    if (res) { const cls = res === 'ok' ? 'tok' : 'tbad'; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 220); }
+  });
+  function renderKeys(){
+    for (const pc in keyEls) keyEls[pc].classList.remove('hit', 'ans');
+    if (!R || R.phase !== 'play' || !R.cur) return;
+    const pcs = { '3': R.cur.pc3, '7': R.cur.pc7 };
+    for (const k of targetList()) {
+      if (R.hit[k]) keyEls[pcs[k]].classList.add('hit');
+      else if (R.revealed && R.failed) keyEls[pcs[k]].classList.add('ans');
+    }
+  }
 
   function showNotice(html){ notice.innerHTML = html; notice.classList.remove('hidden'); }
   function hideNotice(){ notice.classList.add('hidden'); }
 
   // ---------- round state ----------
   let R = null;
+  window.__gt = () => R; // debug hook
   const timeouts = new Set();
   const later = (fn, ms) => { const id = setTimeout(() => { timeouts.delete(id); fn(); }, ms); timeouts.add(id); return id; };
   const clearLater = () => { timeouts.forEach(clearTimeout); timeouts.clear(); };
+  const limitMs = () => settings.ramp === 'speed' ? tempo() : settings.timer * 1000;
 
   function startRound(){
     clearLater();
-    const chords = [];
-    let prev = null;
-    for (let i = 0; i < prog.level; i++) { const c = pickChord(prev); chords.push(c); prev = c.key; }
-    R = { chords, idx:-1, mistakes:0, results:[], active:true, phase:'ready', locked:true, hit:{}, revealed:false, chordStart:0, feedback:'' };
+    const { chords, newly } = buildRound();
+    R = { chords, newly, idx:-1, mistakes:0, results:[], active:true, phase:'ready', locked:true, hit:{}, revealed:false, failed:false, chordStart:0, feedback:'', limit: limitMs() };
+    saveProg();
     $('#btnStart').textContent = 'Stop';
-    renderStrip(); renderCard();
-    later(() => startChord(0), 900);
+    renderStrip(); renderCard(); renderKeys(); renderMap();
+    later(() => startChord(0), newly.length ? 2200 + newly.length * 900 : 900);
   }
   function stopRound(){
-    clearLater();
-    R = null;
+    clearLater(); R = null;
     $('#btnStart').textContent = 'Start';
     timerBar.style.width = '0';
-    renderStrip(); renderCard(); updateSelfButtons();
+    card.classList.remove('flash-ok','flash-bad');
+    renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
   }
   function startChord(i){
     R.idx = i; R.cur = R.chords[i]; R.hit = {'3':false,'7':false};
-    R.phase = 'play'; R.locked = false; R.revealed = false; R.feedback = '';
+    R.phase = 'play'; R.locked = false; R.revealed = false; R.failed = false; R.feedback = '';
     R.chordStart = performance.now();
     card.classList.remove('flash-ok','flash-bad');
-    renderStrip(); renderCard(); updateSelfButtons();
+    renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
   }
   function record(ok, t){
-    const k = R.cur.key;
-    const s = prog.stats[k] || (prog.stats[k] = { n:0, miss:0, okN:0, tSum:0 });
-    s.n++;
-    if (ok) { s.okN++; s.tSum += t; } else s.miss++;
-    R.results.push({ key:k, ok, t });
+    const k = ikey(R.cur.key);
+    const it = prog.items[k] || (prog.items[k] = { n:0, miss:0, streak:0, ema:0, last:0, lastMiss:false });
+    it.n++; it.last = Date.now();
+    let note = '';
+    if (ok) {
+      it.ema = it.ema ? it.ema * 0.6 + t * 0.4 : t; it.lastMiss = false;
+      if (t <= settings.autoMs) { const was = it.streak; it.streak++; if (was < MASTER && it.streak >= MASTER) note = 'mastered'; }
+    } else { it.miss++; it.streak = 0; it.lastMiss = true; }
+    R.results.push({ key: R.cur.key, ok, t, fast: ok && t <= settings.autoMs });
+    return note;
   }
   function succeed(){
     const t = performance.now() - R.chordStart;
     R.locked = true; R.revealed = true;
-    record(true, t);
-    R.feedback = `<span class="good">✓ ${(t/1000).toFixed(1)} s</span>`;
+    const note = record(true, t);
+    const s = (t/1000).toFixed(1) + ' s';
+    R.feedback = note === 'mastered' ? `<span class="good">✓ ${s} · ${R.cur.key} mastered ★</span>`
+      : t <= settings.autoMs ? `<span class="good">✓ ${s} · automatic</span>`
+      : `<span class="slow">✓ ${s} · right, but still thinking</span>`;
     card.classList.add('flash-ok');
-    renderStrip(); renderCard(); updateSelfButtons();
-    later(nextChord, settings.mode === 'self' ? 250 : 450);
+    renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
+    later(nextChord, settings.mode === 'self' ? 250 : 420);
   }
   function fail(reason, pc){
-    R.locked = true; R.revealed = true; R.mistakes++;
+    R.locked = true; R.revealed = true; R.failed = true; R.mistakes++;
     record(false, 0);
-    R.feedback = reason === 'time' ? '<span class="bad">Time’s up</span>'
-      : reason === 'wrong' ? `<span class="bad">${PC_FLAT[pc]} isn’t the 3rd or 7th here</span>`
-      : '<span class="bad">Marked as missed</span>';
+    let fb = '<span class="bad">Marked as missed</span>';
+    if (reason === 'time') fb = '<span class="bad">Time’s up</span>';
+    else if (reason === 'wrong') {
+      const c = R.cur, tl = targetList();
+      const other = tl.length === 1 ? (tl[0] === '3' ? '7' : '3') : null;
+      if (other && pc === (other === '3' ? c.pc3 : c.pc7)) fb = `<span class="bad">${PC_FLAT[pc]} is the ${other === '3' ? '3rd' : '7th'}. You're drilling ${tl[0] === '3' ? '3rds' : '7ths'}.</span>`;
+      else if (tl.length === 2 && settings.order !== 'any' && (pc === c.pc3 || pc === c.pc7)) fb = `<span class="bad">Right note, wrong order</span>`;
+      else fb = `<span class="bad">${PC_FLAT[pc]} isn’t the ${tl.length === 2 ? '3rd or 7th' : tl[0] === '3' ? '3rd' : '7th'} here</span>`;
+    }
+    R.feedback = fb;
     card.classList.add('flash-bad');
-    renderStrip(); renderCard(); updateSelfButtons();
-    later(nextChord, 1700);
+    renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
+    later(nextChord, 1800);
   }
-  function nextChord(){
-    if (!R) return;
-    if (R.idx + 1 < R.chords.length) startChord(R.idx + 1); else endRound();
-  }
+  function nextChord(){ if (!R) return; if (R.idx + 1 < R.chords.length) startChord(R.idx + 1); else endRound(); }
   function endRound(){
-    const clean = R.mistakes === 0;
-    const from = prog.level;
-    prog.level = clean ? from + 1 : Math.max(1, from - 1);
+    const clean = R.mistakes === 0, t = T();
+    const sum = { clean, misses: R.mistakes };
+    if (settings.ramp === 'speed') {
+      const from = tempo(), to = clean ? Math.max(700, Math.round(from * 0.9)) : Math.min(15000, Math.round(from * 1.12));
+      prog.tempo[t] = to; sum.line = `Tempo <b>${(from/1000).toFixed(1)} s</b> → <b>${(to/1000).toFixed(1)} s</b> per chord`;
+    } else {
+      const from = prog.level[t], to = clean ? from + 1 : Math.max(1, from - 1);
+      prog.level[t] = to; sum.line = `Level <b>${from}</b> → <b>${to}</b> chords`;
+    }
     prog.rounds++;
-    if (clean) { prog.clean++; prog.streak++; prog.bestClean = Math.max(prog.bestClean, from); }
-    else prog.streak = 0;
-    saveProg(); renderStats(); renderTrouble();
+    if (clean) { prog.clean++; prog.streak++; } else prog.streak = 0;
     const oks = R.results.filter(r => r.ok);
-    R.summary = { clean, from, to: prog.level, misses: R.mistakes, avg: oks.length ? oks.reduce((a, r) => a + r.t, 0) / oks.length : 0 };
-    R.phase = 'done'; R.locked = true; R.active = false;
+    sum.avg = oks.length ? oks.reduce((a, r) => a + r.t, 0) / oks.length : 0;
+    sum.fast = R.results.filter(r => r.fast).length; sum.total = R.results.length;
+    saveProg();
+    R.summary = sum; R.phase = 'done'; R.locked = true; R.active = false;
     timerBar.style.width = '0';
     card.classList.remove('flash-ok','flash-bad');
-    renderStrip(); renderCard(); updateSelfButtons();
+    renderStats(); renderMap(); renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
     $('#btnStart').textContent = 'Next round';
-    if (settings.auto) later(() => { if (R && R.phase === 'done') startRound(); }, 2600);
+    if (settings.auto) later(() => { if (R && R.phase === 'done') startRound(); }, 2800);
   }
 
   // ---------- note input ----------
-  function targetsFor(pc){
+  function isTargetPc(pc){
     if (!R || R.phase !== 'play' || !R.cur) return false;
-    return pc === R.cur.pc3 || pc === R.cur.pc7;
+    return targetList().some(k => (k === '3' ? R.cur.pc3 : R.cur.pc7) === pc);
   }
   function handleNote(pc){
-    if (!R || R.phase !== 'play' || R.locked) return;
-    if (settings.mode === 'self') return;
-    const c = R.cur, pcs = { '3': c.pc3, '7': c.pc7 };
-    for (const k of ['3','7']) if (R.hit[k] && pcs[k] === pc) return; // repeat of a note already found
+    if (!R || R.phase !== 'play' || R.locked || settings.mode === 'self') return null;
+    const c = R.cur, pcs = { '3': c.pc3, '7': c.pc7 }, tl = targetList();
+    for (const k of tl) if (R.hit[k] && pcs[k] === pc) return 'ok'; // repeat of a found note
     let ok = null;
-    if (settings.order === 'any') ok = ['3','7'].find(k => !R.hit[k] && pcs[k] === pc) || null;
-    else {
-      const seq = settings.order === '37' ? ['3','7'] : ['7','3'];
-      const need = seq.find(k => !R.hit[k]);
-      if (pcs[need] === pc) ok = need;
-    }
+    if (tl.length === 1 || settings.order === 'any') ok = tl.find(k => !R.hit[k] && pcs[k] === pc) || null;
+    else { const need = tl.find(k => !R.hit[k]); if (pcs[need] === pc) ok = need; }
     if (ok) {
       R.hit[ok] = true;
-      if (R.hit['3'] && R.hit['7']) succeed(); else renderCard();
-    } else fail('wrong', pc);
+      if (tl.every(k => R.hit[k])) succeed(); else { renderCard(); renderKeys(); }
+      return 'ok';
+    }
+    fail('wrong', pc);
+    return 'bad';
   }
-
-  // self-check buttons
   function updateSelfButtons(){
     const playing = R && R.phase === 'play' && !R.locked;
     $('#btnReveal').disabled = !playing || R.revealed;
     $('#btnMiss').disabled = !playing;
     $('#btnClean').disabled = !playing;
   }
-  $('#btnReveal').onclick = () => { if (R && R.phase === 'play' && !R.locked) { R.revealed = true; renderCard(); updateSelfButtons(); } };
-  $('#btnClean').onclick = () => { if (R && R.phase === 'play' && !R.locked) { R.hit = {'3':true,'7':true}; succeed(); } };
+  $('#btnReveal').onclick = () => { if (R && R.phase === 'play' && !R.locked) { R.revealed = true; R.revealAt = performance.now(); renderCard(); updateSelfButtons(); } };
+  $('#btnClean').onclick = () => {
+    if (!(R && R.phase === 'play' && !R.locked)) return;
+    // time counts until Reveal (when you finished playing), not until you graded yourself
+    if (R.revealAt) R.chordStart += performance.now() - R.revealAt;
+    R.hit = {'3':true,'7':true}; succeed();
+  };
   $('#btnMiss').onclick = () => { if (R && R.phase === 'play' && !R.locked) fail('self'); };
 
   // ---------- rendering ----------
   function renderStrip(){
     if (!R) { strip.innerHTML = ''; return; }
     strip.innerHTML = R.chords.map((c, i) => {
-      let cls = 'chip';
-      const res = R.results[i];
-      if (res) cls += res.ok ? ' ok' : ' bad';
+      let cls = 'chip'; const res = R.results[i];
+      if (res) cls += res.ok ? (res.fast ? ' ok' : ' slowc') : ' bad';
       else if (i === R.idx && R.phase === 'play') cls += ' cur';
       return `<span class="${cls}">${c.key}</span>`;
     }).join('');
   }
-  function chordHTML(c){ return `${c.root}<span class="q">${c.sym}</span>`; }
+  const chordHTML = c => `${c.root}<span class="q">${c.sym}</span>`;
+  const tName = () => ({ '3':'the <strong>3rd</strong>', '7':'the <strong>7th</strong>', '37':'the <strong>3rd</strong> and <strong>7th</strong>' })[T()];
+  function idleText(){
+    const how = settings.mode === 'listen' ? `Play ${tName()} on your instrument, one note at a time, any octave.`
+      : settings.mode === 'tap' ? `Hear it in your head, then hit ${tName()} on the keyboard.`
+      : `Play ${tName()}, tap Reveal the moment you've played, then mark yourself honestly.`;
+    const drill = {
+      learn: `<strong>Learn set:</strong> ${settings.setSize} chords shuffled together until each is automatic (${MASTER}× under ${(settings.autoMs/1000).toFixed(1)} s in a row). Then a new one comes in.`,
+      random: '<strong>Random:</strong> any chord in any key. Weak and slow chords come up more often.',
+      '251': '<strong>ii–V–I:</strong> real progressions in random keys. Notice how the 7th of one chord falls a half step to the 3rd of the next.',
+      cycle: '<strong>Cycle of 4ths:</strong> one chord type, moving up a 4th each time, the way tunes move.'
+    }[settings.drill];
+    const ramp = settings.ramp === 'speed'
+      ? `Clean round → 10% less time per chord. Any miss → a bit more. Now: <strong>${(tempo()/1000).toFixed(1)} s</strong>.`
+      : `Clean round → one more chord. Any miss → one fewer. Now: <strong>${prog.level[T()]}</strong>.`;
+    return `<p class="msg">${how}<br><br>${drill}<br><br>${ramp}</p>`;
+  }
   function renderCard(){
-    if (!R) {
-      const lvl = prog.level;
-      const modeLine = settings.mode === 'listen'
-        ? 'Your instrument is scored through the mic. Play the <strong>3rd</strong> and the <strong>7th</strong> one at a time, in any octave.'
-        : settings.mode === 'tap'
-        ? 'Tap the <strong>3rd</strong> and <strong>7th</strong> on the note pad. Try playing them on your instrument first, then confirm here.'
-        : 'Play the <strong>3rd</strong> and <strong>7th</strong>, then reveal to check and mark yourself. Be strict with yourself.';
-      cardBody.innerHTML = `<p class="big" style="color:var(--accent)">${lvl} chord${lvl>1?'s':''}</p>
-        <p class="msg">${modeLine}<br><br>Clean round → one more chord. Any miss → one fewer.</p>`;
-      return;
-    }
+    if (!R) { cardBody.innerHTML = idleText(); return; }
+    const tl = targetList();
     if (R.phase === 'ready') {
-      cardBody.innerHTML = `<p class="big">Ready…</p><p class="msg">${R.chords.length} chord${R.chords.length>1?'s':''} this round</p>`;
+      if (R.newly.length) {
+        cardBody.innerHTML = `<p class="eyebrow">New in your set</p>` + R.newly.map(k => {
+          const c = CH[k];
+          return `<div class="newc"><b>${c.key}</b>${tl.map(t => `${t === '3' ? '3rd' : '7th'} <i>${t === '3' ? c.n3 : c.n7}</i>`).join(' · ')}</div>`;
+        }).join('') + `<p class="msg" style="margin-top:10px">Picture where they sit on your instrument.</p>`;
+      } else {
+        cardBody.innerHTML = `<p class="big">Ready…</p><p class="msg">${R.chords.length} chords${R.limit ? ` · ${(R.limit/1000).toFixed(1)} s each` : ''}</p>`;
+      }
       return;
     }
     if (R.phase === 'done') {
       const s = R.summary;
       cardBody.innerHTML = `<p class="big ${s.clean?'good':'bad'}">${s.clean ? 'Clean ✓' : (s.misses + ' miss' + (s.misses>1?'es':''))}</p>
-        <p class="resline">Level <b>${s.from}</b> → <b>${s.to}</b></p>
-        ${s.avg ? `<p class="resline">avg <b>${(s.avg/1000).toFixed(1)} s</b> per chord</p>` : ''}
+        <p class="resline">${s.line}</p>
+        <p class="resline">automatic <b>${s.fast}/${s.total}</b>${s.avg ? ` · avg <b>${(s.avg/1000).toFixed(1)} s</b>` : ''}</p>
         <p class="msg" style="margin-top:12px">${settings.auto ? 'Next round starting…' : 'Press Next round when ready.'}</p>`;
       return;
     }
     const c = R.cur;
-    const showAns = R.revealed;
-    const seq = settings.order === '37' ? ['3','7'] : settings.order === '73' ? ['7','3'] : ['3','7'];
-    const needNext = settings.order !== 'any' && !R.locked ? seq.find(k => !R.hit[k]) : null;
-    const slot = (k) => {
-      const name = k === '3' ? c.n3 : c.n7;
+    const needNext = tl.length === 2 && settings.order !== 'any' && !R.locked ? tl.find(k => !R.hit[k]) : null;
+    const slot = k => {
       const hit = R.hit[k];
       let cls = 'slot';
-      if (hit) cls += ' hit'; else if (showAns && R.locked && !R.results[R.idx]?.ok) cls += ' miss'; else if (needNext === k) cls += ' next-up';
-      const val = (hit || showAns) ? name : '·';
-      return `<div class="${cls}"><span>${k === '3' ? '3rd' : '7th'}</span><b>${val}</b></div>`;
+      if (hit) cls += ' hit'; else if (R.revealed && R.failed) cls += ' miss'; else if (needNext === k) cls += ' next-up';
+      return `<div class="${cls}"><span>${k === '3' ? '3rd' : '7th'}</span><b>${(hit || R.revealed) ? (k === '3' ? c.n3 : c.n7) : '·'}</b></div>`;
     };
     const nxt = R.chords[R.idx + 1];
     cardBody.innerHTML = `<div class="chord">${chordHTML(c)}</div>
-      ${nxt ? `<div class="next">next: ${nxt.key}</div>` : `<div class="next">last chord</div>`}
-      <div class="slots">${seq.map(slot).join('')}</div>
+      <div class="next">${nxt ? 'next: ' + nxt.key : 'last chord'}</div>
+      <div class="slots">${tl.map(slot).join('')}</div>
       <div class="feedback">${R.feedback || ''}</div>`;
   }
 
-  // ---------- start button ----------
   $('#btnStart').onclick = async () => {
     if (R && R.phase !== 'done') { stopRound(); return; }
-    if (settings.mode === 'listen') {
-      const ok = await startMic();
-      if (!ok) return;
-    }
-    hideNotice();
-    startRound();
+    if (settings.mode === 'listen' && !(await startMic())) return;
+    hideNotice(); startRound();
   };
 
   // ---------- microphone + pitch detection (YIN) ----------
-  let A = null; // {ctx, an, buf, sr, d, cm}
+  let A = null;
   async function startMic(){
     if (A) { if (A.ctx.state === 'suspended') { try { await A.ctx.resume(); } catch(e){} } return true; }
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new Ctx();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
       try { await ctx.resume(); } catch(e){}
-      const src = ctx.createMediaStreamSource(stream);
       const an = ctx.createAnalyser(); an.fftSize = 2048;
-      src.connect(an);
-      const sr = ctx.sampleRate;
-      const W = 1024;
-      const maxLag = Math.min(Math.floor(sr / 62), an.fftSize - W - 1);
+      ctx.createMediaStreamSource(stream).connect(an);
+      const sr = ctx.sampleRate, W = 1024, maxLag = Math.min(Math.floor(sr / 62), an.fftSize - W - 1);
       A = { ctx, an, sr, W, maxLag, minLag: Math.floor(sr / 1100), buf: new Float32Array(an.fftSize), cm: new Float32Array(maxLag + 2) };
       return true;
     } catch (e) {
       showNotice(`<b>Can't reach the microphone here.</b> This viewer blocks mic access.
-        To get Listen mode, open the downloaded <b>guide-tones.html</b> in Chrome on your laptop and allow the mic.
-        In the meantime, switch to <b>Tap notes</b> or <b>Self-check</b>. Levels and timer work the same.`);
+        For Listen mode, open <b>guide-tones.html</b> in Chrome on your laptop and allow the mic.
+        Until then, use <b>Keyboard</b> or <b>Self-check</b>. Everything else works the same.`);
       return false;
     }
   }
   function yin(buf){
     const { W, maxLag, minLag, cm, sr } = A;
-    cm[0] = 1;
-    let run = 0;
+    cm[0] = 1; let run = 0;
     for (let tau = 1; tau <= maxLag; tau++) {
       let s = 0;
       for (let j = 0; j < W; j++) { const x = buf[j] - buf[j + tau]; s += x * x; }
-      run += s;
-      cm[tau] = run > 0 ? s * tau / run : 1;
+      run += s; cm[tau] = run > 0 ? s * tau / run : 1;
     }
     let tau = -1;
-    for (let t = minLag; t <= maxLag; t++) {
-      if (cm[t] < 0.15) { while (t + 1 <= maxLag && cm[t + 1] < cm[t]) t++; tau = t; break; }
-    }
+    for (let t = minLag; t <= maxLag; t++) if (cm[t] < 0.15) { while (t + 1 <= maxLag && cm[t + 1] < cm[t]) t++; tau = t; break; }
     if (tau < 0) return -1;
     let best = tau;
-    if (tau > 1 && tau < maxLag) {
-      const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1], den = a + c - 2 * b;
-      if (den !== 0) best = tau + (a - c) / (2 * den);
-    }
+    if (tau > 1 && tau < maxLag) { const a = cm[tau-1], b = cm[tau], c = cm[tau+1], den = a + c - 2*b; if (den !== 0) best = tau + (a - c) / (2 * den); }
     return sr / best;
   }
   const thr = () => 0.05 * Math.pow(0.6, settings.sens - 1);
-  function updateThrMarker(){
-    const pos = Math.min(1, Math.sqrt(thr() / 0.25));
-    $('#meterThr').style.left = (pos * 100) + '%';
-  }
+  function updateThrMarker(){ $('#meterThr').style.left = (Math.min(1, Math.sqrt(thr() / 0.25)) * 100) + '%'; }
   const det = { cand:-1, count:0, lastPC:-1, silent:0, env:0, lastRun:0 };
   const hearNote = $('#hearNote'), meterFill = $('#meterFill');
   function processAudio(now){
     if (now - det.lastRun < 28) return;
     det.lastRun = now;
-    const buf = A.buf;
-    A.an.getFloatTimeDomainData(buf);
+    const buf = A.buf; A.an.getFloatTimeDomainData(buf);
     let ss = 0; for (let i = 0; i < buf.length; i++) ss += buf[i] * buf[i];
     const rms = Math.sqrt(ss / buf.length);
     meterFill.style.width = Math.min(100, Math.sqrt(rms / 0.25) * 100) + '%';
-    const T = thr();
-    // onset: sudden jump in level re-arms a repeated note
-    if (rms > det.env * 2.2 && rms > T * 1.5) { det.lastPC = -1; det.count = 0; }
+    const TH = thr();
+    if (rms > det.env * 2.2 && rms > TH * 1.5) { det.lastPC = -1; det.count = 0; } // new attack re-arms a repeated note
     det.env = det.env * 0.8 + rms * 0.2;
-    if (rms < T) {
-      if (++det.silent > 4) { det.lastPC = -1; det.cand = -1; det.count = 0; hearNote.textContent = '—'; }
-      return;
-    }
+    if (rms < TH) { if (++det.silent > 4) { det.lastPC = -1; det.cand = -1; det.count = 0; hearNote.textContent = '—'; } return; }
     det.silent = 0;
-    const f = yin(buf);
-    if (f < 0) { det.count = 0; return; }
-    const midi = 69 + 12 * Math.log2(f / 440);
-    const m = Math.round(midi), cents = Math.round((midi - m) * 100);
-    const concert = ((m % 12) + 12) % 12;
-    const written = (concert + settings.transpose) % 12;
+    const f = yin(buf); if (f < 0) { det.count = 0; return; }
+    const midi = 69 + 12 * Math.log2(f / 440), m = Math.round(midi), cents = Math.round((midi - m) * 100);
+    const written = (((m % 12) + 12) % 12 + settings.transpose) % 12;
     hearNote.textContent = PC_FLAT[written] + (Math.abs(cents) > 4 ? ` ${cents > 0 ? '+' : ''}${cents}¢` : '');
-    if (Math.abs(cents) > 42) return; // too far between two notes to judge
+    if (Math.abs(cents) > 42) return;
     if (written === det.cand) det.count++; else { det.cand = written; det.count = 1; }
     if (written === det.lastPC) return;
-    const need = targetsFor(written) ? 3 : 6; // wrong notes must sustain longer before they count
-    if (det.count >= need) { det.lastPC = written; handleNote(written); }
+    if (det.count >= (isTargetPc(written) ? 3 : 6)) { det.lastPC = written; handleNote(written); }
   }
 
   // ---------- main loop ----------
   function loop(now){
     if (A && settings.mode === 'listen') processAudio(now);
-    if (R && R.phase === 'play' && settings.timer > 0) {
-      const lim = settings.timer * 1000;
-      if (!R.locked && !(settings.mode === 'self' && R.revealed)) {
-        const el = now - R.chordStart;
-        const frac = Math.min(1, el / lim);
-        timerBar.style.width = (100 - frac * 100) + '%';
-        timerBar.classList.toggle('low', frac > 0.75);
-        if (el >= lim) fail('time');
-      }
-    } else if (!R || R.phase !== 'play') timerBar.style.width = '0';
-    if (R && R.phase === 'play' && settings.timer === 0) timerBar.style.width = '0';
+    if (R && R.phase === 'play' && R.limit > 0 && !R.locked && !(settings.mode === 'self' && R.revealed)) {
+      const el = now - R.chordStart, frac = Math.min(1, el / R.limit);
+      timerBar.style.width = (100 - frac * 100) + '%';
+      timerBar.classList.toggle('low', frac > 0.75);
+      if (el >= R.limit) fail('time');
+    } else if (!R || R.phase !== 'play' || !R.limit) timerBar.style.width = '0';
     requestAnimationFrame(loop);
   }
 
-  // ---------- init ----------
-  renderStats(); renderSettings(); renderModeUI(); renderTrouble(); renderCard(); updateSelfButtons();
+  renderSettings(); renderModeUI(); renderCard(); updateSelfButtons();
   requestAnimationFrame(loop);
 })();
 </script>
