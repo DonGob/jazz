@@ -164,6 +164,11 @@
     </div>
   </div>
 
+  <div class="seglabel" id="sessLbl">Session</div>
+  <div class="seg small" id="sessSeg">
+    <button data-s="5">5 min</button><button data-s="10">10 min</button><button data-s="15">15 min</button><button data-s="0">Open</button>
+  </div>
+
   <div class="strip" id="strip"></div>
 
   <div class="card" id="card">
@@ -196,13 +201,15 @@
       <div class="map" id="map"></div>
       <div class="legend">
         <span><i style="background:var(--good)"></i>Mastered</span>
-        <span><i style="background:var(--fast)"></i>Fast</span>
+        <span><i style="background:var(--fast)"></i>Fast / learned</span>
         <span><i style="background:var(--slow)"></i>Slow</span>
         <span><i style="background:var(--bad)"></i>Last try missed</span>
         <span><i style="outline:2px solid var(--accent);background:transparent"></i>In learn set</span>
       </div>
       <div class="trouble" id="trouble"></div>
       <p class="tiny" id="totals" style="margin:10px 0 6px"></p>
+      <div class="controls" style="margin:6px 0 12px"><button class="btn" id="btnExport">Save backup</button><button class="btn" id="btnImport">Restore</button></div>
+      <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
       <button class="linkbtn" id="btnReset">Reset progress</button>
     </div>
   </details>
@@ -247,12 +254,26 @@
     set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
   const DEFAULTS = { mode:'listen', target:'37', drill:'learn', ramp:'speed', roundLen:6, qualities:['maj7','m7','dom7'],
-    timer:0, order:'any', transpose:0, focus:true, auto:true, sens:5, autoMs:2000, setSize:3 };
+    timer:0, order:'any', transpose:0, focus:true, auto:true, sens:5, autoMs:2000, setSize:3, session:10 };
   const settings = Object.assign({}, DEFAULTS, store.get('gt2.settings', {}));
   const prog = Object.assign({ tempo:{'3':5000,'7':5000,'37':7000}, level:{'3':2,'7':2,'37':2}, streak:0, rounds:0, clean:0, items:{}, intro:{'3':[],'7':[],'37':[]} }, store.get('gt2.prog', {}));
   const saveSettings = () => store.set('gt2.settings', settings);
   const saveProg = () => store.set('gt2.prog', prog);
-  const MASTER = 3;
+  const MASTER = 3;                 // fast hits in a row before a chord counts as learned
+  const GAPS = [1, 3, 7, 21, 45];   // days until each review
+  const MASTERED_BOX = 2;           // passed 2 reviews on later days
+  const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  if (prog.v !== 3) {
+    for (const k in prog.items) {
+      const it = prog.items[k];
+      if (it.ema && it.ema < 250) { it.ema = 0; it.streak = 0; }   // impossible times from the old Self-check bug
+      if (it.streak >= MASTER) { it.box = 0; it.due = dayNo(); }   // old "mastered": check it again
+    }
+    // drop unlearned chords from the old fixed-order set; their stats are kept
+    for (const t in prog.intro) prog.intro[t] = prog.intro[t].filter(k => (prog.items[k + '|' + t] || {}).streak >= MASTER);
+    prog.v = 3; saveProg();
+  }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
   // ---------- theory ----------
   const LETTERS = ['C','D','E','F','G','A','B'];
@@ -299,21 +320,37 @@
   const T = () => settings.target;
   const ikey = k => k + '|' + T();
   const item = k => prog.items[ikey(k)] || { n:0, miss:0, streak:0, ema:0, last:0, lastMiss:false };
-  const isMastered = k => item(k).streak >= MASTER;
+  const isLearned = k => item(k).streak >= MASTER;
+  const isMastered = k => isLearned(k) && (item(k).box || 0) >= MASTERED_BOX;
+  const isDue = k => isLearned(k) && (item(k).due || 0) <= dayNo();
   const targetList = () => T() === '37' ? (settings.order === '73' ? ['7','3'] : ['3','7']) : [T()];
 
+  function nextNew(cur, intro, working){
+    const left = cur.filter(c => !intro.includes(c.key));
+    if (!left.length) return null;
+    const used = new Set(working.map(k => CH[k].root));
+    const free = left.filter(c => !used.has(c.root));
+    const pool = free.length ? free : left;
+    // favour the roots you have practised least
+    const reps = {};
+    for (const c of cur) reps[c.root] = (reps[c.root] || 0) + item(c.key).n;
+    const min = Math.min(...pool.map(c => reps[c.root]));
+    const low = pool.filter(c => reps[c.root] <= min + 2);
+    return low[rand(low.length)];
+  }
   function learnPool(){
     const t = T(), cur = curriculum(), curKeys = new Set(cur.map(c => c.key));
     if (!prog.intro[t]) prog.intro[t] = [];
     const intro = prog.intro[t].filter(k => curKeys.has(k));
-    const working = intro.filter(k => !isMastered(k));
+    const working = intro.filter(k => !isLearned(k)).slice(0, settings.setSize);
     const newly = [];
     while (working.length < settings.setSize) {
-      const nxt = cur.find(c => !intro.includes(c.key));
+      const nxt = nextNew(cur, intro, working);
       if (!nxt) break;
       prog.intro[t].push(nxt.key); intro.push(nxt.key); working.push(nxt.key); newly.push(nxt.key);
     }
-    return { working, mastered: intro.filter(isMastered), newly };
+    const due = cur.map(c => c.key).filter(isDue).sort((a, b) => item(a).due - item(b).due);
+    return { working, due, learned: intro.filter(isLearned), newly };
   }
   function weighted(list){
     let tot = list.reduce((a, p) => a + p[1], 0), x = Math.random() * tot;
@@ -321,13 +358,12 @@
     return list[list.length - 1][0];
   }
   function pickLearn(p, prev){
-    if (p.mastered.length && (p.working.length === 0 || Math.random() < 0.25)) {
-      const stale = p.mastered.slice().sort((a, b) => item(a).last - item(b).last).slice(0, 4).filter(k => k !== prev);
+    if (p.learned.length && (p.working.length === 0 || Math.random() < 0.15)) {
+      const stale = p.learned.slice().sort((a, b) => item(a).last - item(b).last).slice(0, 4).filter(k => k !== prev);
       if (stale.length) return CH[stale[rand(stale.length)]];
     }
     let w = p.working.filter(k => k !== prev);
-    if (!w.length) w = p.working.length ? p.working : p.mastered.filter(k => k !== prev);
-    if (!w.length) w = p.working.concat(p.mastered);
+    if (!w.length) w = p.working.length ? p.working : p.learned;
     return CH[weighted(w.map(k => [k, 1 + (MASTER - Math.min(MASTER, item(k).streak))]))];
   }
   function pickRandom(prev){
@@ -351,9 +387,11 @@
     let chords = [], newly = [], prev = null;
     if (settings.drill === 'learn') {
       const p = learnPool(); newly = p.newly;
-      for (let i = 0; i < len; i++) { const c = pickLearn(p, prev); chords.push(c); prev = c.key; }
+      const due = p.due.slice(0, Math.ceil(len / 2));
+      for (let i = 0; i < len; i++) { const c = due.length && i % 2 === 0 ? CH[due.shift()] : pickLearn(p, prev); chords.push(c); prev = c.key; }
       for (const k of newly) if (!chords.some(c => c.key === k)) {
         let i = rand(len), tries = 0;
+        while (newly.includes(chords[i].key)) i = (i + 1) % len;
         while (tries++ < 10 && (chords[i-1]?.key === k || chords[i+1]?.key === k)) i = rand(len);
         chords[i] = CH[k];
       }
@@ -386,6 +424,7 @@
     segOn('#modeSeg', 'mode', settings.mode);
     segOn('#targetSeg', 't', settings.target);
     segOn('#drillSeg', 'd', settings.drill);
+    segOn('#sessSeg', 's', String(settings.session));
     $('#hearRow').classList.toggle('hidden', settings.mode !== 'listen');
     $('#kb').classList.toggle('hidden', settings.mode !== 'tap');
     $('#selfRow').classList.toggle('hidden', settings.mode !== 'self');
@@ -437,6 +476,7 @@
   const switchSetting = (key, val) => { if (settings[key] === val) return; stopRound(); settings[key] = val; saveSettings(); renderModeUI(); renderCard(); };
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => switchSetting('mode', b.dataset.mode));
   document.querySelectorAll('#targetSeg button').forEach(b => b.onclick = () => switchSetting('target', b.dataset.t));
+  document.querySelectorAll('#sessSeg button').forEach(b => b.onclick = () => { stopRound(); settings.session = parseInt(b.dataset.s, 10); saveSettings(); renderModeUI(); renderCard(); });
   document.querySelectorAll('#drillSeg button').forEach(b => b.onclick = () => switchSetting('drill', b.dataset.d));
 
   function renderMap(){
@@ -448,8 +488,8 @@
       for (const pc of CYCLE) {
         const k = ROOTS[pc].name + QUALITIES[qk].sym, it = item(k);
         let cls = 'c';
-        if (it.n) cls += it.lastMiss ? ' missed' : it.streak >= MASTER ? ' mast' : (it.ema && it.ema <= settings.autoMs) ? ' fast' : it.ema ? ' slow' : ' seen';
-        if (intro.has(k) && !isMastered(k)) cls += ' work';
+        if (it.n) cls += it.lastMiss ? ' missed' : isMastered(k) ? ' mast' : it.streak >= MASTER ? ' fast' : (it.ema && it.ema <= settings.autoMs) ? ' fast' : it.ema ? ' slow' : ' seen';
+        if (intro.has(k) && !isLearned(k)) cls += ' work';
         const tip = it.n ? `${k}: ${it.n} tries, ${it.miss} missed, avg ${(it.ema/1000).toFixed(1)}s` : `${k}: not tried yet`;
         h += `<div class="${cls}" title="${tip}"></div>`;
       }
@@ -463,11 +503,24 @@
       : '';
     $('#totals').textContent = prog.rounds ? `${prog.rounds} rounds · ${prog.clean} clean. The map shows ${tl}; switch Target to see the others.` : `The map shows ${tl}. Fill it green.`;
   }
+  $('#btnExport').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings, prog })], { type: 'application/json' }));
+    a.download = 'guide-tones-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').onchange = async e => {
+    try {
+      const d = JSON.parse(await e.target.files[0].text());
+      if (!d.prog || !d.prog.items || !d.prog.intro) throw new Error();
+      store.set('gt2.prog', d.prog); store.set('gt2.settings', d.settings || settings); location.reload();
+    } catch (err) { showNotice('That file is not a Guide Tones backup.'); }
+  };
   let resetArmed = false;
   $('#btnReset').onclick = () => {
     if (!resetArmed) { resetArmed = true; $('#btnReset').textContent = 'Tap again to confirm reset'; setTimeout(() => { resetArmed = false; $('#btnReset').textContent = 'Reset progress'; }, 3000); return; }
     stopRound();
-    Object.assign(prog, { tempo:{'3':5000,'7':5000,'37':7000}, level:{'3':2,'7':2,'37':2}, streak:0, rounds:0, clean:0, items:{}, intro:{'3':[],'7':[],'37':[]} });
+    Object.assign(prog, { v:3, tempo:{'3':5000,'7':5000,'37':7000}, level:{'3':2,'7':2,'37':2}, streak:0, rounds:0, clean:0, items:{}, intro:{'3':[],'7':[],'37':[]} });
     saveProg(); renderModeUI(); renderCard(); resetArmed = false; $('#btnReset').textContent = 'Reset progress';
   };
 
@@ -511,6 +564,32 @@
   const clearLater = () => { timeouts.forEach(clearTimeout); timeouts.clear(); };
   const limitMs = () => settings.ramp === 'speed' ? tempo() : settings.timer * 1000;
 
+  let session = null;
+  const mmss = ms => { const n = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+  function startSession(){
+    session = { start: Date.now(), len: settings.session * 60000, rounds: 0, total: 0, ok: 0, fast: 0, over: false, done: false };
+    tickSession(); startRound();
+  }
+  function tickSession(){
+    if (!session || session.done) return;
+    const el = Date.now() - session.start;
+    session.over = session.len > 0 && el >= session.len;
+    $('#sessLbl').textContent = 'Session · ' + (session.len ? mmss(session.len - el) + ' left' : mmss(el));
+  }
+  setInterval(tickSession, 250);
+  function endSession(){
+    const x = session; if (!x) return;
+    x.done = true; clearLater(); R = null;
+    timerBar.style.width = '0'; card.classList.remove('flash-ok','flash-bad');
+    renderStats(); renderMap(); renderStrip(); updateSelfButtons(); renderKeys();
+    $('#sessLbl').textContent = 'Session';
+    $('#btnStart').textContent = 'New session';
+    cardBody.innerHTML = `<p class="big good">Done ✓</p>
+      <p class="resline"><b>${x.total}</b> chords in <b>${mmss(Math.min(Date.now() - x.start, x.len || Infinity))}</b></p>
+      <p class="resline">right <b>${x.ok}/${x.total}</b> · automatic <b>${x.fast}/${x.total}</b></p>`;
+    session = null;
+  }
+
   function startRound(){
     clearLater();
     const { chords, newly } = buildRound();
@@ -518,10 +597,10 @@
     saveProg();
     $('#btnStart').textContent = 'Stop';
     renderStrip(); renderCard(); renderKeys(); renderMap();
-    later(() => startChord(0), newly.length ? 2200 + newly.length * 900 : 900);
+    later(() => startChord(0), newly.length ? 1200 + newly.length * 500 : (session && session.rounds ? 0 : 600));
   }
   function stopRound(){
-    clearLater(); R = null;
+    clearLater(); R = null; session = null; $('#sessLbl').textContent = 'Session';
     $('#btnStart').textContent = 'Start';
     timerBar.style.width = '0';
     card.classList.remove('flash-ok','flash-bad');
@@ -529,7 +608,7 @@
   }
   function startChord(i){
     R.idx = i; R.cur = R.chords[i]; R.hit = {'3':false,'7':false};
-    R.phase = 'play'; R.locked = false; R.revealed = false; R.failed = false; R.feedback = '';
+    R.phase = 'play'; R.locked = false; R.revealed = false; R.failed = false; R.feedback = ''; R.revealAt = null;
     R.chordStart = performance.now();
     card.classList.remove('flash-ok','flash-bad');
     renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
@@ -539,11 +618,18 @@
     const it = prog.items[k] || (prog.items[k] = { n:0, miss:0, streak:0, ema:0, last:0, lastMiss:false });
     it.n++; it.last = Date.now();
     let note = '';
+    const fast = ok && t <= settings.autoMs, today = dayNo();
+    if (it.streak >= MASTER && (it.due || 0) <= today) {   // a review from an earlier day
+      if (fast) { it.box = (it.box || 0) + 1; it.due = today + GAPS[Math.min(it.box, GAPS.length - 1)]; note = it.box === MASTERED_BOX ? 'mastered' : 'review'; }
+      else if (ok) it.due = today + 1;
+    }
+    if (!ok) { it.box = 0; it.due = 0; }
     if (ok) {
       it.ema = it.ema ? it.ema * 0.6 + t * 0.4 : t; it.lastMiss = false;
-      if (t <= settings.autoMs) { const was = it.streak; it.streak++; if (was < MASTER && it.streak >= MASTER) note = 'mastered'; }
+      if (t <= settings.autoMs) { const was = it.streak; it.streak++; if (was < MASTER && it.streak >= MASTER) { note = 'learned'; it.box = 0; it.due = today + GAPS[0]; } }
     } else { it.miss++; it.streak = 0; it.lastMiss = true; }
-    R.results.push({ key: R.cur.key, ok, t, fast: ok && t <= settings.autoMs });
+    R.results.push({ key: R.cur.key, ok, t, fast });
+    if (session) { session.total++; if (ok) session.ok++; if (fast) session.fast++; }
     return note;
   }
   function succeed(){
@@ -552,11 +638,13 @@
     const note = record(true, t);
     const s = (t/1000).toFixed(1) + ' s';
     R.feedback = note === 'mastered' ? `<span class="good">✓ ${s} · ${R.cur.key} mastered ★</span>`
+      : note === 'learned' ? `<span class="good">✓ ${s} · learned, back tomorrow</span>`
+      : note === 'review' ? `<span class="good">✓ ${s} · review passed</span>`
       : t <= settings.autoMs ? `<span class="good">✓ ${s} · automatic</span>`
       : `<span class="slow">✓ ${s} · right, but still thinking</span>`;
     card.classList.add('flash-ok');
     renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
-    later(nextChord, settings.mode === 'self' ? 250 : 420);
+    later(nextChord, 220);
   }
   function fail(reason, pc){
     R.locked = true; R.revealed = true; R.failed = true; R.mistakes++;
@@ -573,9 +661,9 @@
     R.feedback = fb;
     card.classList.add('flash-bad');
     renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
-    later(nextChord, 1800);
+    later(nextChord, 1100);
   }
-  function nextChord(){ if (!R) return; if (R.idx + 1 < R.chords.length) startChord(R.idx + 1); else endRound(); }
+  function nextChord(){ if (!R) return; if (session && session.over) return endSession(); if (R.idx + 1 < R.chords.length) startChord(R.idx + 1); else endRound(); }
   function endRound(){
     const clean = R.mistakes === 0, t = T();
     const sum = { clean, misses: R.mistakes };
@@ -596,8 +684,10 @@
     timerBar.style.width = '0';
     card.classList.remove('flash-ok','flash-bad');
     renderStats(); renderMap(); renderStrip(); renderCard(); updateSelfButtons(); renderKeys();
-    $('#btnStart').textContent = 'Next round';
-    if (settings.auto) later(() => { if (R && R.phase === 'done') startRound(); }, 2800);
+    $('#btnStart').textContent = settings.auto ? 'Stop' : 'Next round';
+    if (session) session.rounds++;
+    if (session && session.over) return endSession();
+    if (settings.auto) later(startRound, 450);
   }
 
   // ---------- note input ----------
@@ -642,7 +732,7 @@
       let cls = 'chip'; const res = R.results[i];
       if (res) cls += res.ok ? (res.fast ? ' ok' : ' slowc') : ' bad';
       else if (i === R.idx && R.phase === 'play') cls += ' cur';
-      return `<span class="${cls}">${c.key}</span>`;
+      return `<span class="${cls}">${res || (i === R.idx && R.phase === 'play') ? c.key : '·'}</span>`;
     }).join('');
   }
   const chordHTML = c => `${c.root}<span class="q">${c.sym}</span>`;
@@ -652,7 +742,7 @@
       : settings.mode === 'tap' ? `Hear it in your head, then hit ${tName()} on the keyboard.`
       : `Play ${tName()}, tap Reveal the moment you've played, then mark yourself honestly.`;
     const drill = {
-      learn: `<strong>Learn set:</strong> ${settings.setSize} chords shuffled together until each is automatic (${MASTER}× under ${(settings.autoMs/1000).toFixed(1)} s in a row). Then a new one comes in.`,
+      learn: `<strong>Learn set:</strong> ${settings.setSize} chords shuffled together from random keys. ${MASTER}× under ${(settings.autoMs/1000).toFixed(1)} s in a row = learned. It returns on later days, and 2 passed reviews = mastered.`,
       random: '<strong>Random:</strong> any chord in any key. Weak and slow chords come up more often.',
       '251': '<strong>ii–V–I:</strong> real progressions in random keys. Notice how the 7th of one chord falls a half step to the 3rd of the next.',
       cycle: '<strong>Cycle of 4ths:</strong> one chord type, moving up a 4th each time, the way tunes move.'
@@ -681,7 +771,7 @@
       cardBody.innerHTML = `<p class="big ${s.clean?'good':'bad'}">${s.clean ? 'Clean ✓' : (s.misses + ' miss' + (s.misses>1?'es':''))}</p>
         <p class="resline">${s.line}</p>
         <p class="resline">automatic <b>${s.fast}/${s.total}</b>${s.avg ? ` · avg <b>${(s.avg/1000).toFixed(1)} s</b>` : ''}</p>
-        <p class="msg" style="margin-top:12px">${settings.auto ? 'Next round starting…' : 'Press Next round when ready.'}</p>`;
+        <p class="msg" style="margin-top:12px">${settings.auto ? 'Keep going…' : 'Press Next round when ready.'}</p>`;
       return;
     }
     const c = R.cur;
@@ -692,17 +782,16 @@
       if (hit) cls += ' hit'; else if (R.revealed && R.failed) cls += ' miss'; else if (needNext === k) cls += ' next-up';
       return `<div class="${cls}"><span>${k === '3' ? '3rd' : '7th'}</span><b>${(hit || R.revealed) ? (k === '3' ? c.n3 : c.n7) : '·'}</b></div>`;
     };
-    const nxt = R.chords[R.idx + 1];
     cardBody.innerHTML = `<div class="chord">${chordHTML(c)}</div>
-      <div class="next">${nxt ? 'next: ' + nxt.key : 'last chord'}</div>
       <div class="slots">${tl.map(slot).join('')}</div>
       <div class="feedback">${R.feedback || ''}</div>`;
   }
 
   $('#btnStart').onclick = async () => {
-    if (R && R.phase !== 'done') { stopRound(); return; }
+    if (session && !settings.auto && R && R.phase === 'done') { startRound(); return; }
+    if (session) { if (session.total) endSession(); else stopRound(); return; }
     if (settings.mode === 'listen' && !(await startMic())) return;
-    hideNotice(); startRound();
+    hideNotice(); startSession();
   };
 
   // ---------- microphone + pitch detection (YIN) ----------
@@ -720,9 +809,7 @@
       A = { ctx, an, sr, W, maxLag, minLag: Math.floor(sr / 1100), buf: new Float32Array(an.fftSize), cm: new Float32Array(maxLag + 2) };
       return true;
     } catch (e) {
-      showNotice(`<b>Can't reach the microphone here.</b> This viewer blocks mic access.
-        For Listen mode, open <b>guide-tones.html</b> in Chrome on your laptop and allow the mic.
-        Until then, use <b>Keyboard</b> or <b>Self-check</b>. Everything else works the same.`);
+      showNotice(`<b>Can't reach the microphone.</b> Allow microphone access for this site in your browser, or use <b>Keyboard</b> or <b>Self-check</b>.`);
       return false;
     }
   }
